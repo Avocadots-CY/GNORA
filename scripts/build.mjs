@@ -1,0 +1,13 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { root, inventory, compare } from './files.mjs';
+execFileSync(process.execPath, [path.join(root, 'scripts/check.mjs')], { stdio: 'inherit' });
+const output = path.join(root, 'dist');
+await fs.rm(output, { recursive: true, force: true });
+await fs.cp(path.join(root, 'site'), output, { recursive: true });
+const files = await inventory(path.join(root, 'site'));
+if (compare(files, await inventory(output)).length) throw new Error('Build differs from source.');
+await fs.mkdir(path.join(root, 'artifacts'), { recursive: true });
+await fs.writeFile(path.join(root, 'artifacts/release-manifest.json'), JSON.stringify({ files }, null, 2) + '\n');
+console.log(`Built ${files.length} files without transforming their bytes. No publishing performed.`);

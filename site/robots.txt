@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gnora-1-avocadots-0709.wix-site-host.com/sitemap.xml
