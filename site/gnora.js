@@ -31,12 +31,7 @@
  const quotes=[...document.querySelectorAll('[data-quote]')];let qi=0;
  function changeQuote(delta){qi=(qi+delta+quotes.length)%quotes.length;quotes.forEach((q,i)=>q.hidden=i!==qi);document.querySelector('[data-quote-count]').textContent=String(qi+1).padStart(2,'0')+' / '+String(quotes.length).padStart(2,'0')}
  document.querySelector('[data-quote-prev]')?.addEventListener('click',()=>changeQuote(-1));document.querySelector('[data-quote-next]')?.addEventListener('click',()=>changeQuote(1));
- const dialog=document.querySelector('#cookies');const categories=[...dialog.querySelectorAll('[data-category]')];
- function cookie(name){return document.cookie.split('; ').find(x=>x.startsWith(name+'='))?.split('=').slice(1).join('=')}
- function openCookies(){for(const box of categories)box.checked=cookie('cookielawinfo-checkbox-'+box.dataset.category)==='true';if(!dialog.open)dialog.show()}
- function saveCookies(mode){const expiry=new Date();expiry.setMonth(expiry.getMonth()+11);const set=(name,value)=>{document.cookie=name+'='+value+'; expires='+expiry.toUTCString()+'; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')};set('cookielawinfo-checkbox-necessary','true');for(const box of categories)set('cookielawinfo-checkbox-'+box.dataset.category,String(mode==='accept'||mode==='save'&&box.checked));set('viewed_cookie_policy','yes');dialog.close();window.dispatchEvent(new CustomEvent('gnora:consent-changed'))}
- document.querySelectorAll('[data-cookie-open]').forEach(b=>b.addEventListener('click',openCookies));dialog.querySelectorAll('[data-cookie]').forEach(b=>b.addEventListener('click',()=>saveCookies(b.dataset.cookie)));
- if(!cookie('viewed_cookie_policy'))setTimeout(openCookies,400);
+ // Consent controls are managed by consent.js and the existing Wix CMP.
  // Reveal characters in their final layout; a caret follows the last painted glyph.
  const title=hero?.querySelector('h1');
  function prepareTyping(target,idle=0){

@@ -1,0 +1,23 @@
+/* Audit fixes: retain the existing visual system and make controls easier to use. */
+.cookie-settings{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;margin-top:16px;border:1px solid currentColor;background:transparent;color:inherit;font-size:14px}
+#consent-status{font-size:14px;max-width:65ch}
+@media(max-width:1000px){
+ body .header .menu-toggle{min-width:44px;min-height:44px;justify-content:center}
+ body .languages a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:14px}
+ body .breadcrumbs,body .breadcrumbs a,body .team-read-more{font-size:14px}
+ body .breadcrumbs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+ body .testimonial-tab{min-height:44px}
+ body.document-home .service-panel .service-tab .service-tab-name{font-size:14px!important}
+ body.document-home .header .header-right>.button,body.document-home .header .header-right>.button>span{font-size:14px!important}
+ body .header-right>.button{min-height:44px}
+ body .languages{align-items:center}
+}
+@media(max-width:480px){
+ body .header{height:auto;min-height:120px;padding:12px 20px;display:grid;grid-template-columns:1fr 44px;gap:8px 12px}
+ body .header .brand{grid-column:1;grid-row:1;width:104px}
+ body .header .menu-toggle{grid-column:2;grid-row:1}
+ body .header-right{grid-column:1/-1;grid-row:2;display:flex;width:100%;margin:0;gap:12px;justify-content:space-between}
+ body .header .menu-panel{top:100%;max-height:calc(100svh - 120px)}
+ body.document-home .header .header-right>.button{padding:10px 12px;gap:10px;width:auto!important;max-width:none;flex-shrink:0}
+ body .languages{gap:4px}
+}
