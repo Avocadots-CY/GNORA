@@ -50,7 +50,7 @@
  }
  const aboutHero=document.querySelector('.about-hero');
  if(aboutHero){
-  const typeHero=()=>{aboutHero.classList.remove('about-copy-visible');if(reduced){aboutHero.classList.add('about-copy-visible');return}aboutHero.classList.add('about-typing');prepareTyping(aboutHero.querySelector('h1'),3200)(1650,100,()=>aboutHero.classList.add('about-copy-visible'))};
+  const typeHero=()=>{aboutHero.classList.remove('about-copy-visible');if(reduced){aboutHero.classList.add('about-copy-visible');return}const mobile=matchMedia('(max-width:700px)').matches;aboutHero.classList.add('about-typing');if(mobile)aboutHero.classList.add('about-copy-visible');prepareTyping(aboutHero.querySelector('h1'),3200)(mobile?1050:1650,mobile?0:100,()=>aboutHero.classList.add('about-copy-visible'))};
   if(aboutHero.hasAttribute('data-dynamic-hero'))aboutHero.classList.add('about-copy-visible');else typeHero();
   document.addEventListener('gnora:hero-refresh',typeHero);
  }
@@ -121,7 +121,7 @@ window.addEventListener('pageshow',e=>{if(!e.persisted)return;const reduced=matc
 // The display keeps the exact award images while exposing each award independently.
 (() => {
  const stage=document.querySelector('.awards-stage'),detail=document.querySelector('.award-detail');if(!stage||!detail)return;
- const targets=[...stage.querySelectorAll('.award-target')],mobile=matchMedia('(max-width:700px)'),home=document.body.matches('.document-home:not(.document-page)'),greek=document.documentElement.lang==='el';
+ const targets=[...stage.querySelectorAll('.award-target')],mobile=matchMedia('(max-width:700px)'),home=document.body.matches('.document-home:not(.document-page),.page-about'),greek=document.documentElement.lang==='el';
  let selected=Math.max(0,targets.findIndex(t=>t.classList.contains('selected'))),update=0,previous,next,status;
  const render=()=>{
   targets.forEach((target,i)=>{const active=i===selected;target.classList.toggle('selected',active);target.setAttribute('aria-pressed',String(active));if(home){target.disabled=mobile.matches;target.hidden=mobile.matches&&!active}});
@@ -189,7 +189,7 @@ window.addEventListener('pageshow',e=>{if(!e.persisted)return;const reduced=matc
  const display=document.querySelector('.awards-display');if(!display)return;
  const layout=()=>{const compact=display.querySelectorAll('.award-target').length===6,scale=display.clientWidth/1240,gap=compact?24:36;display.querySelectorAll('.award-target').forEach(button=>{
   const m=JSON.parse(button.dataset.artLayout),[x0,y0,x1,y1]=m.box,cw=x1-x0,ch=y1-y0,f=(compact?(button===display.querySelector('.award-target')?135:145):(button===display.querySelector('.award-target')?170:190))*scale/ch,w=cw*f,h=ch*f,pw=(m.w+30)*scale,bw=Math.max(pw,w+36),bh=h+gap*2,base=compact?m.base:330;
-  if(document.body.matches('.document-home:not(.document-page)')&&matchMedia('(max-width:700px)').matches){
+  if(document.body.matches('.document-home:not(.document-page),.page-about')&&matchMedia('(max-width:700px)').matches){
    const factor=Math.min(220/cw,220/ch),art=button.querySelector('.award-art'),image=art.querySelector('img');
    Object.assign(art.style,{width:cw*factor+'px',height:ch*factor+'px'});
    Object.assign(image.style,{left:-x0*factor+'px',top:-y0*factor+'px',width:m.source[0]*factor+'px',height:m.source[1]*factor+'px'});return;

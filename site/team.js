@@ -5,15 +5,30 @@ const departmentHost=document.getElementById('team-departments');
 const greek=document.documentElement.lang==='el',language=greek?'el':'en';
 const copy=greek?{loading:'Φόρτωση ομάδας…',error:'Δεν ήταν δυνατή η φόρτωση της ομάδας.',retry:'Δοκιμάστε ξανά',empty:'Δεν υπάρχουν μέλη σε αυτό το τμήμα.'}:{loading:'Loading team members…',error:'The team could not be loaded.',retry:'Try again',empty:'There are no members in this department.'};
 const departmentOrder=['Leadership','Management','Communication / Publications','Business Intelligence','Operations'];
+// Wix CMS tags define the same departments in both languages; the registry localizes personal copy.
 const tagLabel=tag=>greek?({'Leadership':'Ηγεσία','Management':'Διεύθυνση','Communication / Publications':'Επικοινωνία / Εκδόσεις','Business Intelligence':'Επιχειρηματική Πληροφόρηση','Operations':'Διοίκηση'}[tag]||tag):tag;
 const element=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
 let members=[],selected='',registry=[],captionObservers=[];
 const sectionTitle=document.querySelector('.team-heading h2');
+const mobile=matchMedia('(max-width:700px)'),directory=document.querySelector('.team-directory-link'),directorySlot=directory?document.createComment('Team directory desktop position'):null;
+if(directorySlot)directory.before(directorySlot);
 const excerpt=text=>{const sentences=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(language,{granularity:'sentence'}).segment(text||'')].map(x=>x.segment.trim()):String(text||'').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];if(!sentences.length)return '';const first=sentences[0];return sentences[1]&&(first+' '+sentences[1]).split(/\s+/).length<=32?first+' '+sentences[1]:first};
-function renderGrid(grid,title,matching){
- grid.replaceChildren();grid.dataset.count=String(matching.length);const titleCell=element('div','team-mosaic-title');titleCell.append(title);grid.append(titleCell);
+function renderGrid(grid,title,matching,slider=false){
+ const sliding=slider&&mobile.matches;
+ grid.replaceChildren();grid.dataset.count=String(matching.length);grid.classList.toggle('mobile-team-slider',sliding);
+ title.classList.toggle('mobile-team-title',sliding);
+ if(sliding){if(grid.id==='team-grid')document.querySelector('.team-heading').prepend(title);else grid.before(title)}else{const titleCell=element('div','team-mosaic-title');titleCell.append(title);grid.append(titleCell)}
  for(const m of matching){const profile=registry.find(p=>p.id===m._id),local=greek?profile?.el:null,name=local?.name||m.name,role=local?.position||m.position;const card=element('a','team-card');card.href=profile?`/${language}/team/${profile.slug}/index.html`:`/${language}/team/member.html?id=${encodeURIComponent(m._id)}`;const portrait=element('div','team-portrait'),info=element('div','team-info');const image=typeof m.image==='string'?m.image:m.image?.url;
  if(image){const img=element('img');responsiveImage(img,image,'(max-width:700px) 100vw, 33vw');img.alt=name;img.loading='lazy';portrait.append(img)}else{const p=element('span','team-placeholder');p.setAttribute('aria-hidden','true');portrait.append(p)}
+ if(sliding){
+  const item=element('article','team-card mobile-member-card'),identity=element('a','team-member-identity');identity.href=card.href;identity.setAttribute('aria-label',name+' — '+role);
+  const caption=element('div','team-front-caption'),label=element('div','team-identity-label');label.append(element('h3','',name),element('p','team-position',role));caption.append(label);identity.append(portrait,caption);
+  const toggle=element('button','team-details-toggle',greek?'Λεπτομέρειες':'See Details');toggle.type='button';toggle.setAttribute('aria-expanded','false');
+  const details=element('div','team-hover-panel');details.id='member-details-'+String(m._id).replace(/[^a-zA-Z0-9_-]/g,'');details.hidden=true;toggle.setAttribute('aria-controls',details.id);
+  const read=element('a','mobile-member-profile-link',greek?'Προφίλ μέλους':'View profile');read.href=card.href;details.append(element('p','team-biography-summary',excerpt(local?.description||m.description)),read);
+  toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));details.hidden=!open;item.classList.toggle('details-open',open)});
+  item.append(identity,toggle,details);grid.append(item);continue;
+ }
  const front=element('div','team-front-caption');const identityLabel=element('div','team-identity-label');identityLabel.append(element('h3','',name),element('p','team-position',role));front.append(identityLabel);const panel=element('div','team-hover-panel');const summary=element('p','team-biography-summary',excerpt(local?.description||m.description));const identity=element('div','team-hover-identity');identity.append(element('h3','',name),element('p','team-position',role));const mark=element('img','team-profile-corner');mark.src='/assets/link-mark.svg';mark.alt='';const read=element('span','team-read-more',greek?'Περισσότερα':'Read more');read.append(mark);panel.append(summary);card.append(portrait,panel,front,read);card.setAttribute('aria-label',name+' — '+role);
  const i=matching.indexOf(m),slot=i+1;card.style.gridRow=String(Math.floor(slot/3)+1);card.style.gridColumn=String(slot%3+1);grid.append(card);const placeLabel=()=>{const a=card.getBoundingClientRect(),b=identityLabel.getBoundingClientRect();card.style.setProperty('--identity-top',(b.top-a.top)+'px');card.style.setProperty('--identity-right',(a.right-b.right)+'px');card.style.setProperty('--identity-bottom',(a.bottom-b.bottom)+'px');card.style.setProperty('--identity-left',(b.left-a.left)+'px')};const observer=new ResizeObserver(placeLabel);observer.observe(card);observer.observe(identityLabel);captionObservers.push(observer);placeLabel()}
 }
@@ -22,15 +37,17 @@ function render(){
  const departments=[...new Set(members.flatMap(m=>m.tags||[]))].sort((a,b)=>(departmentOrder.indexOf(a)<0?99:departmentOrder.indexOf(a))-(departmentOrder.indexOf(b)<0?99:departmentOrder.indexOf(b))||a.localeCompare(b));
  if(departmentHost){
   departmentHost.replaceChildren();
-  for(const tag of departments){const section=element('section','team-section section department-section');section.id='department-'+(departmentOrder.indexOf(tag)+1);const departmentGrid=element('div','team-grid');section.append(departmentGrid);departmentHost.append(section);renderGrid(departmentGrid,element('h2','',tagLabel(tag)),members.filter(m=>m.tags?.includes(tag)));}
+  for(const tag of departments){const section=element('section','team-section section department-section');section.id='department-'+(departmentOrder.indexOf(tag)+1);const departmentGrid=element('div','team-grid');section.append(departmentGrid);departmentHost.append(section);renderGrid(departmentGrid,element('h2','',tagLabel(tag)),members.filter(m=>m.tags?.includes(tag)),departmentOrder.indexOf(tag)>=2);}
   status.textContent=members.length?'':copy.empty;return;
  }
  if(!departments.includes(selected))selected=departments[0]||'';
- const matching=members.filter(m=>!selected||m.tags?.includes(selected));renderGrid(grid,sectionTitle,matching);
+ const matching=members.filter(m=>!selected||m.tags?.includes(selected));renderGrid(grid,sectionTitle,matching,true);
+ if(directory){if(mobile.matches)grid.parentElement.append(directory);else directorySlot.after(directory)}
  status.textContent=matching.length?'':copy.empty;filters.replaceChildren();for(const tag of departments){const b=element('button','team-filter grid-button',tagLabel(tag));b.type='button';b.setAttribute('aria-pressed',String(tag===selected));b.addEventListener('click',()=>{selected=tag;render();filters.querySelector('[aria-pressed="true"]')?.focus()});filters.append(b)}
 }
 
-async function load(){status.textContent=copy.loading;try{const response=await fetch('/team-profiles.json'+(greek?'?v=20261201-greek-copy':''));if(!response.ok)throw new Error('Profile registry could not be loaded.');registry=await response.json();const records=[];let skip=0,more=true;while(more){const page=await queryItems('GnoraTeam',{limit:100,skip});records.push(...page.items);skip+=page.items.length;more=page.hasNext;if(more&&!page.items.length)throw new Error('Team paging did not advance.')}members=records.map(m=>{const local=greek?registry.find(p=>p.id===m._id)?.el:null;return local?.department?{...m,tags:[local.department]}:m}).sort((a,b)=>{const pa=registry.find(x=>x.id===a._id),pb=registry.find(x=>x.id===b._id);return (greek?(pa?.el?.order??pa?.order??999):(pa?.order??999))-(greek?(pb?.el?.order??pb?.order??999):(pb?.order??999))});render()}catch(e){console.error('GNORA team:',e);status.replaceChildren(element('span','',copy.error+' '));const retry=element('button','text-button',copy.retry);retry.type='button';retry.addEventListener('click',load,{once:true});status.append(retry)}}
+async function load(){status.textContent=copy.loading;try{const response=await fetch('/team-profiles.json'+(greek?'?v=20261201-greek-copy':''));if(!response.ok)throw new Error('Profile registry could not be loaded.');registry=await response.json();const records=[];let skip=0,more=true;while(more){const page=await queryItems('GnoraTeam',{limit:100,skip});records.push(...page.items);skip+=page.items.length;more=page.hasNext;if(more&&!page.items.length)throw new Error('Team paging did not advance.')}members=records.sort((a,b)=>{const pa=registry.find(x=>x.id===a._id),pb=registry.find(x=>x.id===b._id);return (greek?(pa?.el?.order??pa?.order??999):(pa?.order??999))-(greek?(pb?.el?.order??pb?.order??999):(pb?.order??999))});render()}catch(e){console.error('GNORA team:',e);status.replaceChildren(element('span','',copy.error+' '));const retry=element('button','text-button',copy.retry);retry.type='button';retry.addEventListener('click',load,{once:true});status.append(retry)}}
 if(status&&(departmentHost||(grid&&filters)))load();
+mobile.addEventListener('change',()=>{if(members.length)render()});
 
 
