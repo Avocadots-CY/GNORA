@@ -95,7 +95,7 @@ document.querySelectorAll('.experience-gallery').forEach(gallery=>{const buttons
 (() => {
  const copy=document.querySelector('body.document-home:not(.document-page) [data-typewriter="intro"]');if(!copy)return;
  let queued=0,lastWidth=-1;
- const fit=(force=false)=>{const width=copy.clientWidth;if(!width||(!force&&Math.abs(width-lastWidth)<.5))return;lastWidth=width;
+ const fit=(force=false)=>{if(matchMedia('(max-width:700px)').matches){copy.style.removeProperty('font-size');lastWidth=-1;return}const width=copy.clientWidth;if(!width||(!force&&Math.abs(width-lastWidth)<.5))return;lastWidth=width;
   let low=6,high=48,best=6;
   for(let i=0;i<14;i++){const size=(low+high)/2;copy.style.setProperty('font-size',size+'px','important');const lines=Math.round(copy.clientHeight/parseFloat(getComputedStyle(copy).lineHeight));if(lines<=4){best=size;low=size}else high=size}
   copy.style.setProperty('font-size',(Math.floor(best*10)/10)+'px','important');
