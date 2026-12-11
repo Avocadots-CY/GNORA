@@ -1,5 +1,20 @@
 # Releases
 
+## 11 December 2026 - mobile interaction refinements
+
+Website commit: `6b932f214ea016012ac0526f2a4bf178f1656c8b`.
+Wix revision: `d8cfcfd12484cff21e515ed3206aa8a860c9f0c5`.
+
+Manually published through the existing authenticated Wix plugin after the user's explicit Push live request. GitHub main had no newer work, and all 203 current Wix files matched the preceding live baseline. A clean archive of the saved commit passed the build for 203 files, 90 HTML pages, 43 JavaScript files and 4,900 local references. The complete ZIP reached Wix intact, and every proposed file was checked against the saved manifest before publishing. All 203 stored files, including binary assets, matched the saved version by SHA-256 after publishing.
+
+The release includes separated mobile hero tiles within section gutters; removal of authored and generated-blog breadcrumbs; numbered mobile service sliders; stable FAQ and service-detail accordion colours and spacing; returning mobile headers and full-height menus; service card images; automatic publication images with labels and pause controls; Contact spacing; footer divider changes; and horizontally swipeable FAQ anchors.
+
+All 198 ordinary public file paths matched the saved build. Wix continues to manage public responses at `404.html`, `favicon.svg`, `robots.txt` and `sitemap.xml` and withholds `wix.config.json`. Those five stored files were obtained from the authenticated export and verified. The reconstructed complete snapshot passed `scripts/verify-snapshot.mjs` for all 203 files.
+
+All 24 live English/Greek page and viewport checks at 390 and 1440px passed, including all three dedicated services and their numbered mobile panels. Additional live tests sampled 600 animation positions at each of 320x400, 390x844 and 700x844 without overlaps or gutter violations. Full-height menu bounds and short-screen menu scrolling, publication timing/pause, desktop service navigation, returning homepage headers and generated blog articles in both languages passed. Both contact forms loaded; no real form submissions or notifications were sent. The existing unknown-URL routing, English-only consent configuration and unverified form-delivery limitations remain as recorded previously.
+
+The release-record commit changes documentation and the next live baseline only; it does not change or republish website source. Ordinary future code pushes remain unpublished until the user explicitly says Push live.
+
 ## 11 December 2026 — site-wide mobile refinements
 
 Website commit: `75fe534c19e247c154e455b0222b90d41915ebac`.

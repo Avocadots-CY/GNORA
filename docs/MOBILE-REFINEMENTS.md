@@ -1,6 +1,6 @@
 # Mobile refinements — 11 December 2026
 
-These changes are saved for review and have not been published to Wix.
+These changes were published to the existing Wix site on 11 December 2026 from website commit `6b932f214ea016012ac0526f2a4bf178f1656c8b`. Wix revision: `d8cfcfd12484cff21e515ed3206aa8a860c9f0c5`.
 
 - Inner-page hero tiles keep the section gutters and stay separated throughout their mobile animation.
 - Breadcrumb navigation is removed from all authored pages and generated blog articles.
