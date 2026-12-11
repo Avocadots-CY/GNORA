@@ -122,18 +122,35 @@ window.addEventListener('pageshow',e=>{if(!e.persisted)return;const reduced=matc
 (() => {
  const stage=document.querySelector('.awards-stage'),detail=document.querySelector('.award-detail');if(!stage||!detail)return;
  const targets=[...stage.querySelectorAll('.award-target')],mobile=matchMedia('(max-width:700px)'),home=document.body.matches('.document-home:not(.document-page),.page-about'),greek=document.documentElement.lang==='el';
- let selected=Math.max(0,targets.findIndex(t=>t.classList.contains('selected'))),update=0,previous,next,status;
+ const about=document.body.classList.contains('page-about'),reducedAwards=matchMedia('(prefers-reduced-motion:reduce)');
+ let selected=Math.max(0,targets.findIndex(t=>t.classList.contains('selected'))),update=0,previous,next,status,loop;
+ const paintLoop=()=>{
+  if(!loop)return;const active=about&&mobile.matches;stage.classList.toggle('has-award-loop',active);loop.hidden=!active;if(!active)return;
+  const cards=[];
+  for(const distance of [-1,0,1]){
+   const target=targets[(selected+distance+targets.length)%targets.length],card=document.createElement('div');card.className='award-loop-card '+(distance===0?'is-current':distance<0?'is-previous':'is-next');card.setAttribute('aria-hidden',String(distance!==0));
+   if(distance===0){const title=document.createElement('span');title.className='award-loop-title';title.textContent=target.dataset.award;card.append(title)}
+   const art=target.querySelector('.award-art').cloneNode(true),image=art.querySelector('img'),model=JSON.parse(target.dataset.artLayout),[x0,y0,x1,y1]=model.box,cw=x1-x0,ch=y1-y0,factor=Math.min(200/cw,200/ch);
+   card.style.setProperty('--award-peek-offset',Math.max(0,Math.min(25,cw*factor*.4-12))+'px');
+   art.removeAttribute('style');Object.assign(art.style,{width:cw*factor+'px',height:ch*factor+'px'});Object.assign(image.style,{position:'absolute',left:-x0*factor+'px',top:-y0*factor+'px',width:model.source[0]*factor+'px',height:model.source[1]*factor+'px',filter:getComputedStyle(target.querySelector('img')).filter});image.alt='';image.draggable=false;
+   const plinth=document.createElement('span');plinth.className='award-plinth';plinth.setAttribute('aria-hidden','true');card.append(art,plinth);cards.push(card);
+  }
+  loop.replaceChildren(...cards);
+ };
+
  const render=()=>{
   targets.forEach((target,i)=>{const active=i===selected;target.classList.toggle('selected',active);target.setAttribute('aria-pressed',String(active));if(home){target.disabled=mobile.matches;target.hidden=mobile.matches&&!active}});
-  if(previous){previous.hidden=selected===0;next.hidden=selected===targets.length-1;status.textContent=targets[selected].dataset.award;}
+  if(previous){const infinite=about&&mobile.matches;previous.hidden=!infinite&&selected===0;next.hidden=!infinite&&selected===targets.length-1;status.textContent=targets[selected].dataset.award;}
+  paintLoop();
   window.dispatchEvent(new Event('gnora:awards-layout'));
  };
- const choose=index=>{selected=index;render();clearTimeout(update);detail.classList.add('changing');update=setTimeout(()=>{detail.textContent=targets[selected].dataset.award;detail.classList.remove('changing')},120)};
+ const choose=index=>{const direction=index>=selected?1:-1;selected=(index+targets.length)%targets.length;render();if(loop&&!loop.hidden&&!reducedAwards.matches){loop.getAnimations().forEach(m=>m.cancel());loop.animate([{opacity:.55,transform:`translateX(${direction*10}px)`},{opacity:1,transform:'translateX(0)'}],{duration:260,easing:'ease-out'})}clearTimeout(update);detail.classList.add('changing');update=setTimeout(()=>{detail.textContent=targets[selected].dataset.award;detail.classList.remove('changing')},120)};
  targets.forEach((target,i)=>{['pointerenter','focus','click'].forEach(type=>target.addEventListener(type,()=>{if(!home||!mobile.matches)choose(i)}))});
  if(home){
   const display=stage.querySelector('.awards-display');display.id='home-awards-display';
+  if(about){loop=document.createElement('div');loop.className='award-loop';loop.setAttribute('role','group');loop.setAttribute('aria-label',greek?'Βραβεία, πιστοποιήσεις και συμμετοχές':'Awards, certifications and memberships');stage.append(loop);}
   targets.forEach(target=>{const title=document.createElement('span');title.className='award-mobile-title';title.dataset.noPyramid='true';title.textContent=target.dataset.award;target.prepend(title);target.querySelectorAll('img').forEach(image=>image.draggable=false)});
-  const control=(name,delta)=>{const button=document.createElement('button');button.type='button';button.className='award-nav award-'+name;button.textContent=greek?(delta<0?'Προηγούμενο':'Επόμενο'):(delta<0?'Previous':'Next');button.setAttribute('aria-controls',display.id);button.dataset.noPyramid='true';button.addEventListener('click',()=>{choose(Math.max(0,Math.min(targets.length-1,selected+delta)));if(button.hidden)(delta>0?previous:next).focus({preventScroll:true})});stage.prepend(button);return button};
+  const control=(name,delta)=>{const button=document.createElement('button');button.type='button';button.className='award-nav award-'+name;const label=document.createElement('span');label.textContent=greek?(delta<0?'Προηγούμενο':'Επόμενο'):(delta<0?'Previous':'Next');const arrow=document.createElement('span');arrow.className='award-nav-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent=delta<0?'←':'→';button.append(...(delta<0?[arrow,label]:[label,arrow]));button.setAttribute('aria-controls',display.id);button.dataset.noPyramid='true';button.addEventListener('click',()=>{choose(about&&mobile.matches?selected+delta:Math.max(0,Math.min(targets.length-1,selected+delta)));if(button.hidden)(delta>0?previous:next).focus({preventScroll:true})});stage.prepend(button);return button};
   previous=control('previous',-1);next=control('next',1);
   status=document.createElement('span');status.className='sr-only';status.setAttribute('aria-live','polite');stage.append(status);
   stage.addEventListener('dragstart',event=>{if(mobile.matches)event.preventDefault()});mobile.addEventListener('change',render);
