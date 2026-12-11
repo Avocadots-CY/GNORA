@@ -1,5 +1,18 @@
 # Releases
 
+## 11 December 2026 - synchronized mobile hero rectangles
+
+Website commit: `be92cb42d3534dddc142b18848fa6dc3b40fe1cb`.
+Wix revision: `6ffccfd9d27f147b71fc4c3cf909935dce982afb`.
+
+Published manually through the authenticated Wix plugin after the user's explicit request to correct the mobile animation and push live. The scope is mobile inner-page heroes only; homepage animation and desktop animation retain their previous behavior. Four explicit corner paths now share a single animation clock, so every rectangle moves one place at the same time. This replaces negative CSS animation delays on mobile, preserves gutter space and collision clearance, and respects reduced-motion preferences.
+
+GitHub had no newer work, and all 203 current Wix files matched the preceding live baseline. The saved commit passed a clean build for 203 files, 90 HTML pages, 43 JavaScript files and 4,900 local references. The plugin validated the entire proposed file set before publishing and verified all 203 stored files afterward by SHA-256, including every binary asset. All 91 changed ordinary public paths matched the saved build. Wix-managed special paths retain the behavior recorded in earlier releases. A complete snapshot combining fresh changed public files, authenticated Wix-managed files and previously verified unchanged files passed `scripts/verify-snapshot.mjs` for all 203 paths.
+
+Validation passed 72 saved-source page/viewport/browser combinations: all 18 English and Greek canonical inner-page heroes at 320, 390 and 700px in Chromium and at 390px in WebKit. Each sampled cycle checked the painted rectangles for overlaps and bounds, confirmed synchronized clocks and verified that each rectangle visited four distinct positions. Reduced-motion behavior and restoration of the previous desktop animation passed. All 36 live page/browser checks passed in Chromium and WebKit. A full naturally running WebKit loop also confirmed that every rectangle advances at each step and remains visibly on top at all four corners. Homepage HTML was unchanged apart from the shared-asset cache versions. No integration or binary asset files were changed.
+
+This bookkeeping commit updates documentation and the live baseline only; it changes no website source and does not republish.
+
 ## 11 December 2026 - mobile interaction refinements
 
 Website commit: `6b932f214ea016012ac0526f2a4bf178f1656c8b`.
