@@ -1,5 +1,22 @@
 # Releases
 
+## 11 December 2026 — site-wide mobile refinements
+
+Website commit: `75fe534c19e247c154e455b0222b90d41915ebac`.
+Wix revision: `e2e6aef8f6c697c2c7d86b80e68cfc098337fefc`.
+
+Published manually through the authenticated Wix plugin on the existing site following the user's request to push everything live. This includes the previously saved homepage refinements in `c7a44f3`. GitHub was current and the existing 202-file Wix snapshot matched the preceding live baseline, with no independent static edits to reconcile.
+
+The release moves the mobile language selector and contact CTA into the reordered burger menu, makes submenus inline, enlarges primary menu labels and uses white arrows. Inner heroes show body copy immediately, type titles in about 1.05 seconds, use content-driven heights and widen the animated rectangles without increasing their height. About statistics and awards reuse the corrected homepage presentation. About and the three specified Team departments use swipeable cards with optional details; Leadership and Management keep their existing card layouts. The five department groups follow the same Wix CMS tags in English and Greek, with translated labels, as clarified by the user. Existing Greek names, roles and biographies remain intact.
+
+Other refinements cover sector/project ordering, member-profile hierarchy, FAQ closing styles and removal of the first FAQ corner reveal, consistent Contact value sizes, justified social links, reduced office and mesh heights, inline privacy links and full-width service experience rows. Mobile service content now uses native page scrolling and viewport-height panels that grow when necessary; no nested content scroll or automatic scroll settling is imposed. Desktop behavior remains intact.
+
+Validation: the clean saved build passed for 203 files, 90 HTML pages, 43 JavaScript files and 5,032 local references. Pre-release checks passed 48 bilingual page/viewport combinations at 320, 390, 700 and 1440px, six normal-motion hero checks and eight additional long-service-content checks. After publication, all 12 selected English/Greek mobile page checks passed. The bulk public-file check briefly triggered Wix request throttling; it cleared before the slower page checks completed. No real form submissions or notification emails were sent.
+
+The plugin verified every proposed file before publishing and all 203 exported files afterward by SHA-256, including binary assets. All 198 ordinary public file paths also matched the saved build. Wix continues to serve its own responses at `404.html`, `favicon.svg`, `robots.txt` and `sitemap.xml`, and to withhold `wix.config.json` publicly. Those five stored files came from the verified authenticated export; the combined snapshot passed `scripts/verify-snapshot.mjs` for all 203 files. The release-record commit changes no website source and publishes nothing.
+
+Existing limitations remain: branded unknown-URL routing needs Wix hosting configuration, the existing consent manager still only enables English, and form receipt/notification/auto-reply delivery remains unverified.
+
 ## 11 December 2026
 
 Website commit: `a90afad4d78141993dbe719b5e42c591b966a162`.
