@@ -91,12 +91,12 @@ document.querySelectorAll('.experience-gallery').forEach(gallery=>{const buttons
 // Only matching red behind the dropdown calls for its thin white boundary.
 (()=>{document.querySelectorAll('.header .menu-panel details').forEach(details=>{const update=()=>{if(!details.open)return;const box=details.querySelector(':scope>div'),r=box?.getBoundingClientRect();if(!r)return;const x=r.left+r.width/2,y=Math.min(innerHeight-1,r.top+r.height/2);const layers=[...document.querySelectorAll('main section')].filter(e=>{const b=e.getBoundingClientRect();return b.left<=x&&b.right>=x&&b.top<=y&&b.bottom>=y});const red=layers.some(e=>{const c=getComputedStyle(e).backgroundColor;return c==='rgb(117, 19, 33)'||c==='rgb(170, 24, 44)'});details.classList.toggle('dropdown-on-red',red)};details.addEventListener('toggle',()=>requestAnimationFrame(update));addEventListener('scroll',update,{passive:true});addEventListener('resize',update)})})();
 
-// Fit the home introduction to four complete lines without changing its copy.
+// Fit the desktop introduction to four lines; let smaller screens wrap naturally.
 (() => {
  const copy=document.querySelector('body.document-home:not(.document-page) [data-typewriter="intro"]');if(!copy)return;
  let queued=0,lastWidth=-1;
- const fit=(force=false)=>{if(matchMedia('(max-width:700px)').matches){copy.style.removeProperty('font-size');lastWidth=-1;return}const width=copy.clientWidth;if(!width||(!force&&Math.abs(width-lastWidth)<.5))return;lastWidth=width;
-  let low=6,high=48,best=6;
+ const fit=(force=false)=>{if(matchMedia('(max-width:1000px)').matches){copy.style.removeProperty('font-size');lastWidth=-1;return}const width=copy.clientWidth;if(!width||(!force&&Math.abs(width-lastWidth)<.5))return;lastWidth=width;
+  let low=16,high=48,best=16;
   for(let i=0;i<14;i++){const size=(low+high)/2;copy.style.setProperty('font-size',size+'px','important');const lines=Math.round(copy.clientHeight/parseFloat(getComputedStyle(copy).lineHeight));if(lines<=4){best=size;low=size}else high=size}
   copy.style.setProperty('font-size',(Math.floor(best*10)/10)+'px','important');
  };

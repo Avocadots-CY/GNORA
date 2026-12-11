@@ -4,13 +4,16 @@
 @media(max-width:1000px){
  body .header .menu-toggle{min-width:44px;min-height:44px;justify-content:center}
  body .languages a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:14px}
- body .breadcrumbs,body .breadcrumbs a,body .team-read-more{font-size:14px}
+ body .breadcrumbs,body .breadcrumbs a,body .breadcrumbs span,body .team-read-more{font-size:14px!important}
  body .breadcrumbs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
  body .testimonial-tab{min-height:44px}
  body.document-home .service-panel .service-tab .service-tab-name{font-size:14px!important}
  body.document-home .header .header-right>.button,body.document-home .header .header-right>.button>span{font-size:14px!important}
  body .header-right>.button{min-height:44px}
  body .languages{align-items:center}
+}
+@media(min-width:701px) and (max-width:1000px){
+ body.document-home:not(.document-page) .intro .intro-copy>p{font-size:18px!important;line-height:1.5!important}
 }
 @media(max-width:480px){
  body .header{height:auto;min-height:120px;padding:12px 20px;display:grid;grid-template-columns:1fr 44px;gap:8px 12px}
