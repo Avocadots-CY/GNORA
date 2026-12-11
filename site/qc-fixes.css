@@ -349,3 +349,13 @@ body.legal-document .legal-content{grid-column:1/-1;width:100%;max-width:960px;m
 /* Returning to a directory restores content and position without entrance replays. */
 body.team-history-restored main .text-slide-in{animation:none!important;translate:none!important}
 body .team-restoring,body .team-restoring *{animation:none!important;transition:none!important}
+
+/* Member biographies and their original red mesh remain in the page flow. */
+body.document-page .member-profile{height:auto;max-height:none;overflow:visible}
+body.document-page .member-profile-copy{display:flex;flex-direction:column;min-height:0;max-height:none;overflow:visible}
+body.document-page .member-profile-text{flex:0 0 auto;min-height:0;max-height:none;overflow:visible}
+body.document-page .member-profile .profile-mesh-block{display:block;position:relative;flex:1 0 160px;min-height:160px;background:#aa182c;overflow:hidden}
+@media(max-width:700px){
+ body.document-page .member-profile{min-height:0}
+ body.document-page .member-profile .profile-mesh-block{flex-basis:180px;min-height:180px}
+}
