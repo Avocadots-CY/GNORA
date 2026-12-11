@@ -1,5 +1,20 @@
 # Releases
 
+## 11 December 2026
+
+Website commit: `a90afad4d78141993dbe719b5e42c591b966a162`.
+Wix revision: `a2e5e9e038aabaa131ffefe276269291b5a083c6`.
+
+Manually published through the authenticated Wix plugin on the existing site after the user's explicit Push live request. GitHub had no newer work, and all 198 existing Wix files matched the previous release baseline. A clean archive of the saved commit passed the build: 202 website files, 90 HTML pages, 42 JavaScript files and 4,944 local references. The plugin validated the entire proposed file set before publishing and verified all 202 exported files against the saved SHA-256 manifest afterward. All original binary assets and Wix integrations were preserved.
+
+The release includes consistent 16px mobile body text with 1.2 line height; compact two-column mobile statistics cards without sliding; corrected consultancy graphic placement; readable tablet introductory text and breadcrumbs; optimized WebP fallbacks; footer access to the existing consent manager without an overlapping duplicate launcher; and corrected English/Greek analytics descriptions in the cookie and privacy pages.
+
+Post-release checks verified English/Greek responsive layouts at 390, 820 and 1440px, persisted accept/deny consent choices, working footer Cookie Settings, contact-form rendering, blog feeds/articles and updated policy pages. No real form submissions or notification emails were sent. The website source was not changed by this release bookkeeping commit.
+
+Verification distinguished stored files from Wix-managed responses: all 197 ordinary public file paths matched the saved build by SHA-256. Wix serves its own responses at `404.html`, `favicon.svg`, `robots.txt` and `sitemap.xml`, and does not publicly serve `wix.config.json`. Those five stored files were retrieved from the fresh authenticated Wix export; the complete reconstructed snapshot then passed `scripts/verify-snapshot.mjs` for all 202 files. The configured page favicon uses `/assets/corner.svg` and remains available.
+
+Remaining limitations: the branded missing-page route still needs Wix hosting configuration; the consent manager's configuration only enables English; real form receipt, notifications and auto-replies remain unverified. These limitations were not represented as fixed by the release.
+
 ## 10 December 2026
 
 Website commit: `3f1e094d80d4ae04b5e331ec3fe78b8845ab4d41`.
