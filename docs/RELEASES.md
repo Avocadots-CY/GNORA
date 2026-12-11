@@ -1,5 +1,20 @@
 # Releases
 
+## 11 December 2026 - desktop legal widths and team Back navigation
+
+Website commit: `7f081062f7101104d8544fbd2b18c16562d6823f`.
+Wix revision: `be609810acf2940933e397bbe952d50b6f3a4978`.
+
+Published manually through the authenticated Wix plugin after the user's explicit request to publish when the fixes were ready. The initial counter/history and legal-width changes were saved as `ee2c8684e4d918786eddf1865b3d8eaf8a0d1e5b` and deployed at Wix revision `74fb2a4d54e4894c4a842e4548ee4977bfc7fc94`. The final saved version retains unchanged directory nodes during background revalidation. Both uploads verified the complete 203-file set, including binary assets, before and after publishing. Each saved version passed a clean build for 203 files, 90 HTML pages, 43 JavaScript files and 4,900 local references. GitHub had no newer work, and the Wix snapshots matched the known live version before each upload.
+
+Desktop policy sections now use the available page width inside the existing gutters, with no narrower inner maximum. Mobile policy layout and all policy text are unchanged. The team bug came from a generic data-count history handler selecting layout grids and replacing their cards with a numeric counter, which could display NaN. Only numeric statistic elements are now selected. Full Back navigation restores the public directory and view immediately from its own history entry, then revalidates against Wix without replacing unchanged cards. Filters, horizontal slider position, open details and the actual click-time member position are preserved. History entries contain only displayed public card fields and public profile metadata, with other history-state fields preserved.
+
+The initial 92 changed ordinary public paths and the final seven changed paths matched their saved builds. Fresh authenticated exports verified all 203 stored paths after both publications. Wix-managed special paths retain their previously documented public behavior. Reconstructed complete snapshots passed `scripts/verify-snapshot.mjs` for all 203 paths.
+
+All eight final live profile-to-team Back-navigation cases passed across Chromium and WebKit, desktop/mobile and English/Greek, with all 21 cards immediately available and zero difference from the saved click-time position. Persisted-history regression checks left the card nodes intact. Unchanged-card node identity, open details, slider position and desktop hover appearance also passed. All 18 live legal-page/viewport cases passed across the six English/Greek policies at 2536, 1440 and 390px. Their HTML, styles and shared script remained identical in the final refinement. About-page history, filters, details and numeric statistics passed separately in both languages. The wide legal layout and returned directory views were inspected visually. No form submissions or notifications were sent. Existing unrelated hosting, consent and form-delivery limitations remain as recorded previously.
+
+This release record changes documentation and the live baseline only; it changes no website source and does not republish. Future ordinary pushes remain unpublished until the user explicitly says Push live.
+
 ## 11 December 2026 - mobile spacing, member cards, awards and map
 
 Website commit: `f0add1608ead2dcd49dc11c2000aedeab2ecef03`.
