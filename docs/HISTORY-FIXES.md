@@ -7,3 +7,5 @@ A full document reload through Back could also restore the scroll position while
 Desktop legal content and its sections no longer have an inner maximum-width constraint. They use the existing page gutters. Mobile legal layout and policy text are unchanged.
 
 Validation covers real profile-to-directory Back navigation in Chromium and WebKit at desktop and mobile widths in English and Greek, including immediate card availability, position restoration, slider position and expanded details. Persisted-history regression checks confirm that team nodes remain intact. About-page filters and statistics are checked separately. All three legal pages in both languages fill their available content width at 1440 and 2536px and remain contained at 390px. Publishing follows PUBLISHING.md after saving the checked version to main.
+
+Revalidation retains the restored card nodes when their displayed public data is unchanged. Changed data is reconciled while holding the existing directory height and view. Regression checks compare the return position with the view saved at the actual profile click, after any native browser scrolling of that link into view.
