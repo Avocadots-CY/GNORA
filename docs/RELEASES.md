@@ -1,5 +1,20 @@
 # Releases
 
+## 11 December 2026 - member-profile mesh and page scrolling
+
+Website commit: `7ad253b3df2061271245b5478bfe427d4d170082`.
+Wix revision: `e56604bbd142d737f848676c378f8acb629549b0`.
+
+Published manually through the authenticated Wix plugin on the existing site after the user's explicit request to publish when done. GitHub had no newer work, and all 203 current Wix files matched the preceding live baseline before uploading. A clean archive of the saved commit passed the build for 203 files, 90 HTML pages, 43 JavaScript files and 4,900 local references. The plugin verified the complete proposed file set before publishing and all 203 stored files afterward by SHA-256, including binary assets. All 90 changed ordinary public paths matched the saved build. A reconstructed complete snapshot passed `scripts/verify-snapshot.mjs` for all 203 files. Wix-managed special paths retain their previously documented public behavior.
+
+Dedicated member profiles again show their original red mesh and canvas below the biography. The details card grows with its contents and uses normal page scrolling, with no inner biography scrollbar. All biography text, photographs, profile links, mobile image-first layout, SEO and integrations are preserved. All 44 member templates retain the original mesh markup. No JavaScript, binary assets or backend data changed.
+
+Twenty-four source browser cases passed across Chromium and WebKit, English and Greek, long and short biographies, and mobile/tablet/desktop widths. All 16 corresponding live mobile/desktop cases passed in both browsers and languages. Checks verified visible canvas pixels, the red background, the mesh inside the profile, no horizontal overflow and no scrolling inside the copy or biography panels. Desktop and mobile layouts were inspected visually. No forms were submitted.
+
+Live-test limitations: some profile-data refresh waits required retries. WebKit returned cached HTTP 304 responses on repeated navigation, which passed after reloading. The final WebKit run also reported external Wix analytics and Usercentrics module/CORS errors; these do not invalidate the profile geometry and canvas assertions, but cookie-widget and analytics operation are not established by this check. No code for those integrations was changed.
+
+This release record changes documentation and the live baseline only; it changes no website source and does not republish. Future ordinary pushes remain unpublished until the user explicitly requests publishing.
+
 ## 11 December 2026 - desktop legal widths and team Back navigation
 
 Website commit: `7f081062f7101104d8544fbd2b18c16562d6823f`.

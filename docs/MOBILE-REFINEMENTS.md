@@ -1,6 +1,6 @@
 # Mobile refinements — 11 December 2026
 
-These changes were published to the existing Wix site on 11 December 2026. Latest website commit: `7f081062f7101104d8544fbd2b18c16562d6823f`. Wix revision: `be609810acf2940933e397bbe952d50b6f3a4978`.
+These changes were published to the existing Wix site on 11 December 2026. Latest website commit: `7ad253b3df2061271245b5478bfe427d4d170082`. Wix revision: `e56604bbd142d737f848676c378f8acb629549b0`.
 
 - Inner-page hero tiles keep the section gutters and stay separated throughout their mobile animation.
 - Breadcrumb navigation is removed from all authored pages and generated blog articles.
@@ -19,3 +19,5 @@ The subsequent mobile-only hero correction uses one shared animation clock and f
 The latest spacing, member-card, awards-loop, map, form-focus and legal-navigation refinements are recorded in [the published update](MOBILE-REFINEMENTS-2026-12-11.md).
 
 The desktop policy-width and team Back-navigation corrections are recorded in [the history fixes](HISTORY-FIXES.md).
+
+Dedicated member profiles retain their original red mesh below the biography. Their details grow naturally with page scrolling, without an inner scrollbar, at every breakpoint.
