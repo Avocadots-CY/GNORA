@@ -79,6 +79,17 @@ export async function mountContact() {
                 input.addEventListener('input', () => store.setValue(field.target, input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value));
                 input.addEventListener('blur', () => store.validate(field.target));
                 if (field.control === 'checkbox') {
+                    const privacyText = language === 'el' ? 'Πολιτική Απορρήτου' : 'Privacy Policy';
+                    const privacyIndex = field.label.lastIndexOf(privacyText);
+                    if (privacyIndex >= 0) {
+                        const link = element('a', privacyText);
+                        link.href = language === 'el' ? '/el/politiki-aporritou/index.html' : '/en/privacy-policy/index.html';
+                        link.className = 'consent-privacy-link';
+                        const copy = element('span');
+                        copy.className = 'consent-copy';
+                        copy.append(document.createTextNode(field.label.slice(0, privacyIndex)), link, document.createTextNode(field.label.slice(privacyIndex + privacyText.length)));
+                        label.replaceChildren(copy);
+                    }
                     label.prepend(input);
                     wrapper.append(label);
                 }

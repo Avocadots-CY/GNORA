@@ -52,3 +52,59 @@
  body .map-footer .newsletter{flex-wrap:wrap}
  body .map-footer .newsletter>.button{margin-left:0}
 }
+
+/* Mobile section refinements: shared heading rhythm, controls and insets. */
+.contact-form .consent-privacy-link{text-decoration:underline!important;text-underline-offset:3px}
+.contact-form .consent-copy{min-width:0}
+.award-mobile-title,.award-nav{display:none}
+@media(max-width:700px){
+ body.document-home:not(.document-page){--mobile-heading-gap:32px;--mobile-mark-size:28px;--mobile-mark-inset:24px}
+ body.document-home:not(.document-page) :is(.consultancy-play-mark,.experience-mark,.rotating-chat,.contact-rotating-mark,.intro>.rotating-mark){width:var(--mobile-mark-size);height:var(--mobile-mark-size);margin:0;right:calc(var(--page-gutter) + var(--mobile-mark-inset));top:var(--section-space,56px);bottom:auto}
+ body.document-home:not(.document-page) .experience .experience-mark{top:0;right:var(--mobile-mark-inset)}
+ body.document-home:not(.document-page) .experience .experience-intro-copy{position:static;padding:0}
+ body.document-home:not(.document-page) .experience>.section-intro{display:block}
+ body.document-home:not(.document-page) :is(.consultancy .section-intro,.experience>.section-intro,.contact-copy)>h2,
+ body.document-home:not(.document-page) .testimonials>h2,
+ body.document-home:not(.document-page) .awards-intro>h2{width:100%;padding-right:0;padding-bottom:var(--mobile-heading-gap);margin:0 0 var(--mobile-heading-gap);border-bottom:1px solid currentColor}
+ body.document-home:not(.document-page) :is(.consultancy .section-intro,.experience>.section-intro,.contact-copy)>h2::before,
+ body.document-home:not(.document-page) .testimonials>h2::before{content:"";float:right;width:60px;height:1.2em}
+ body.document-home:not(.document-page) .intro .intro-copy>p::before{content:"";float:right;width:60px;height:1.2em}
+ body.document-home:not(.document-page) .intro .intro-copy{padding-right:0}
+ body.document-home:not(.document-page) .contact-rotating-mark{display:block}
+ body.document-home:not(.document-page) .contact.section .contact-copy>p{margin-top:0!important}
+ body.document-home:not(.document-page) .contact-square-mesh{width:100%;margin:40px 0 0;left:auto;right:auto}
+
+ body.document-home:not(.document-page) .services .service-panel.active .service-tab,
+ body.document-home:not(.document-page) .services .service-panel.active .service-tab-label,
+ body.document-home:not(.document-page) .services .service-panel.active .service-tab-label span{color:#fff!important}
+ body.document-home:not(.document-page) .services .service-panel.active .service-tab-name{visibility:visible;display:block}
+ body.document-home:not(.document-page) .services .service-tab .tab-light{display:none!important}
+ body.document-home:not(.document-page) .services .service-accordion .service-tab{height:var(--mobile-tab-height,88px);top:calc(var(--tab-row)*(var(--mobile-tab-height,88px) + 8px))}
+ body.document-home:not(.document-page) .services .service-panel-copy>.services-all{display:flex;margin:20px 0 0!important;align-self:start;justify-self:start;width:max-content;max-width:100%;text-align:left}
+ body.document-home:not(.document-page) .services .sticky-heading{margin-bottom:32px}
+
+ body.document-home:not(.document-page) .awards-intro{display:block}
+ body.document-home:not(.document-page) .awards-intro .award-detail{display:none}
+ body.document-home:not(.document-page) .awards-stage{position:relative;display:block;overflow:hidden;padding:88px var(--page-gutter) 56px;touch-action:pan-y}
+ body.document-home:not(.document-page) .awards-display{width:100%;min-width:0;max-width:100%;height:auto;min-height:0;aspect-ratio:auto;touch-action:pan-y}
+ body.document-home:not(.document-page) .awards-scene{display:none}
+ body.document-home:not(.document-page) .award-target:not([hidden]){position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:390px!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:1;cursor:default;background:transparent!important;box-shadow:none!important;touch-action:pan-y}
+ body.document-home:not(.document-page) .award-target::before,
+ body.document-home:not(.document-page) .award-target::after{display:none!important}
+ body.document-home:not(.document-page) .award-mobile-title{display:block;position:absolute;top:0;left:0;right:0;font-size:16px;line-height:1.2;letter-spacing:normal;color:#751321;text-align:center}
+ body.document-home:not(.document-page) .award-art{position:relative!important;left:auto!important;top:auto!important;flex:none;margin-bottom:20px;order:1}
+ body.document-home:not(.document-page) .award-plinth{position:relative!important;left:auto!important;top:auto!important;width:80%!important;height:64px!important;flex:none;--podium-cap:16px!important;order:2}
+ body.document-home:not(.document-page) .award-nav:not([hidden]){display:inline-flex;position:absolute;top:24px;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #751321;background:#fff;color:#751321;font-size:14px;line-height:1.2;z-index:3;touch-action:manipulation}
+ body.document-home:not(.document-page) .award-previous{left:var(--page-gutter)}
+ body.document-home:not(.document-page) .award-next{right:var(--page-gutter)}
+ body.document-home:not(.document-page) main#main .testimonials .source-quote blockquote{font-size:18px!important;line-height:1.2!important}
+
+ body .map-footer .footer-top{display:flex;flex-direction:column;align-items:flex-start;gap:32px;padding:56px 0 0;border-top:0}
+ body .map-footer .footer-top>a:first-child{width:160px;max-width:70%;margin:0}
+ body .map-footer .footer-top .footer-logo{width:100%;max-width:100%}
+ body .map-footer .footer-top>p{padding:0;margin:0}
+ body .map-footer .newsletter{display:flex;flex-direction:column;align-items:flex-start}
+ body .map-footer .newsletter>.button{align-self:flex-start;justify-self:start;margin-left:0}
+ body .map-footer .legal>div:not(.footer-language-control){flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;text-align:left}
+ body .map-footer .legal>div:not(.footer-language-control)>a{display:flex;align-items:center;min-height:44px;text-align:left}
+}

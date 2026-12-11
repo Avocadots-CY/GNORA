@@ -17,7 +17,7 @@
    const tracked=new WeakSet();
    const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
      if(isIntersecting){target.classList.add('text-slide-in');observer.unobserve(target)}
-   }),{threshold:0,rootMargin:'0px 0px -16px 0px'});
+   }),{threshold:0,rootMargin:matchMedia('(max-width:700px)').matches?'0px':'0px 0px -16px 0px'});
    const scan=()=>document.querySelectorAll(selector).forEach(el=>{
      if(tracked.has(el)||!el.textContent.trim()||el.closest('[aria-hidden="true"],#intro,.hero-content,.about-hero'))return;
      if(el.matches('a,button,summary')&&el.querySelector('h1,h2,h3,p'))return;
@@ -46,7 +46,7 @@
  }
  if(!reduced){
   if(title){prepareTyping(title,3200)(1650,100);hero.style.setProperty('--copy-delay',1800+'ms');hero.classList.add('typing-enabled')}
-  const typingReadyAt=performance.now();const introCopy=document.querySelector('[data-typewriter="intro"]');if(introCopy){const run=prepareTyping(introCopy);const observer=new IntersectionObserver((entries,o)=>{if(entries.some(e=>e.isIntersecting)){run(1900,Math.max(0,typingReadyAt-performance.now()));o.disconnect()}},{threshold:.25});observer.observe(introCopy)}
+  const typingReadyAt=performance.now();const introCopy=document.querySelector('[data-typewriter="intro"]');if(introCopy){const run=prepareTyping(introCopy),mobile=matchMedia('(max-width:700px)').matches;const observer=new IntersectionObserver((entries,o)=>{if(entries.some(e=>e.isIntersecting)){run(1900,Math.max(0,typingReadyAt-performance.now()));o.disconnect()}},{threshold:mobile?0:.25});observer.observe(mobile?introCopy.closest('section'):introCopy)}
  }
  const aboutHero=document.querySelector('.about-hero');
  if(aboutHero){
@@ -70,7 +70,12 @@ window.addEventListener('pageshow',e=>{if(!e.persisted)return;const reduced=matc
 })();
 // Rectangular service disclosure: close the current item before opening another.
 (() => {
- const section=document.querySelector('.reveal-section');if(section&&!matchMedia('(prefers-reduced-motion:reduce)').matches){section.classList.add('reveal-ready');let done=false;const reveal=()=>{if(done)return;done=true;section.classList.add('revealed');setTimeout(()=>section.classList.add('reveal-done'),1250)};section.addEventListener('pointerenter',reveal);section.addEventListener('focusin',reveal);if(matchMedia('(hover:none)').matches)new IntersectionObserver((entries,o)=>{if(entries.some(e=>e.isIntersecting)){reveal();o.disconnect()}},{threshold:.18}).observe(section)}
+ const section=document.querySelector('.reveal-section');if(!section||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ section.classList.add('reveal-ready');let done=false,observer;const mobile=matchMedia('(max-width:700px)');
+ const reveal=()=>{if(done)return;done=true;observer?.disconnect();section.classList.add('revealed');setTimeout(()=>section.classList.add('reveal-done'),1250)};
+ section.addEventListener('pointerenter',reveal);section.addEventListener('focusin',reveal);
+ const watch=()=>{observer?.disconnect();if(done||(!mobile.matches&&!matchMedia('(hover:none)').matches))return;observer=new IntersectionObserver((entries,o)=>{if(entries.some(e=>e.isIntersecting)){reveal();o.disconnect()}},{threshold:mobile.matches?0:.18});observer.observe(section)};
+ mobile.addEventListener('change',watch);watch();
 })();
 // Connected, coalesced pointer samples keep the grid trail continuous at any speed.
 (() => {
@@ -114,13 +119,36 @@ window.addEventListener('pageshow',e=>{if(!e.persisted)return;const reduced=matc
  const schedule=()=>{clearTimeout(timer);timer=setTimeout(arrange,180)};document.fonts.ready.then(schedule);window.addEventListener('resize',schedule);window.addEventListener('gnora:layout',()=>setTimeout(schedule,500));
 })();
 // The display keeps the exact award images while exposing each award independently.
-(() => {const stage=document.querySelector('.awards-stage'),detail=document.querySelector('.award-detail');if(!stage||!detail)return;let update=0;const choose=target=>{const text=target.dataset.award;if(detail.textContent===text)return;stage.querySelectorAll('.award-target').forEach(b=>{const selected=b===target;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});clearTimeout(update);detail.classList.add('changing');update=setTimeout(()=>{detail.textContent=text;detail.classList.remove('changing')},120)};stage.querySelectorAll('.award-target').forEach(b=>{b.addEventListener('pointerenter',()=>choose(b));b.addEventListener('focus',()=>choose(b));b.addEventListener('click',()=>choose(b))})})();
+(() => {
+ const stage=document.querySelector('.awards-stage'),detail=document.querySelector('.award-detail');if(!stage||!detail)return;
+ const targets=[...stage.querySelectorAll('.award-target')],mobile=matchMedia('(max-width:700px)'),home=document.body.matches('.document-home:not(.document-page)'),greek=document.documentElement.lang==='el';
+ let selected=Math.max(0,targets.findIndex(t=>t.classList.contains('selected'))),update=0,previous,next,status;
+ const render=()=>{
+  targets.forEach((target,i)=>{const active=i===selected;target.classList.toggle('selected',active);target.setAttribute('aria-pressed',String(active));if(home){target.disabled=mobile.matches;target.hidden=mobile.matches&&!active}});
+  if(previous){previous.hidden=selected===0;next.hidden=selected===targets.length-1;status.textContent=targets[selected].dataset.award;}
+  window.dispatchEvent(new Event('gnora:awards-layout'));
+ };
+ const choose=index=>{selected=index;render();clearTimeout(update);detail.classList.add('changing');update=setTimeout(()=>{detail.textContent=targets[selected].dataset.award;detail.classList.remove('changing')},120)};
+ targets.forEach((target,i)=>{['pointerenter','focus','click'].forEach(type=>target.addEventListener(type,()=>{if(!home||!mobile.matches)choose(i)}))});
+ if(home){
+  const display=stage.querySelector('.awards-display');display.id='home-awards-display';
+  targets.forEach(target=>{const title=document.createElement('span');title.className='award-mobile-title';title.dataset.noPyramid='true';title.textContent=target.dataset.award;target.prepend(title);target.querySelectorAll('img').forEach(image=>image.draggable=false)});
+  const control=(name,delta)=>{const button=document.createElement('button');button.type='button';button.className='award-nav award-'+name;button.textContent=greek?(delta<0?'Προηγούμενο':'Επόμενο'):(delta<0?'Previous':'Next');button.setAttribute('aria-controls',display.id);button.dataset.noPyramid='true';button.addEventListener('click',()=>{choose(Math.max(0,Math.min(targets.length-1,selected+delta)));if(button.hidden)(delta>0?previous:next).focus({preventScroll:true})});stage.prepend(button);return button};
+  previous=control('previous',-1);next=control('next',1);
+  status=document.createElement('span');status.className='sr-only';status.setAttribute('aria-live','polite');stage.append(status);
+  stage.addEventListener('dragstart',event=>{if(mobile.matches)event.preventDefault()});mobile.addEventListener('change',render);
+ }
+ render();
+})();
 // Keep every panel at its final text width; animate only the reveal frame.
 (() => {
  const setups=[['.service-accordion','.service-panel','.service-tab','.service-body','service'],['.testimonial-accordion','.testimonial-panel','.testimonial-tab','.source-quote','quote']];
  for(const [selector,panelSelector,buttonSelector,contentSelector,kind] of setups){
   const root=document.querySelector(selector);if(!root)continue;const panels=[...root.querySelectorAll(panelSelector)];let lastWidth=-1,scheduled=0;
-  const activate=index=>panels.forEach((panel,i)=>{const active=i===index;panel.classList.toggle('active',active);const button=panel.querySelector(buttonSelector),body=panel.querySelector(contentSelector);button.setAttribute('aria-expanded',String(active));body.setAttribute('aria-hidden',String(!active));body.inert=!active});
+  const allServices=kind==='service'?document.querySelector('.services-all'):null,linkSlot=allServices?document.createComment('All services desktop position'):null;
+  if(linkSlot)allServices.before(linkSlot);
+  const placeLink=()=>{if(!allServices)return;const destination=matchMedia('(max-width:700px)').matches?root.querySelector('.service-panel.active .service-panel-copy'):null;if(destination){if(allServices.parentElement!==destination)destination.append(allServices)}else if(allServices.previousSibling!==linkSlot)linkSlot.after(allServices)};
+  const activate=index=>{panels.forEach((panel,i)=>{const active=i===index;panel.classList.toggle('active',active);const button=panel.querySelector(buttonSelector),body=panel.querySelector(contentSelector);button.setAttribute('aria-expanded',String(active));body.setAttribute('aria-hidden',String(!active));body.inert=!active});placeLink()};
   panels.forEach((panel,i)=>{panel.style.setProperty('--panel-index',i);panel.style.setProperty('--tab-col',i%2);panel.style.setProperty('--tab-row',Math.floor(i/2));const button=panel.querySelector(buttonSelector);button.addEventListener('click',()=>activate(i));button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?panels.length-1:(i+(e.key==='ArrowRight'?1:-1)+panels.length)%panels.length;activate(next);panels[next].querySelector(buttonSelector).focus()})});activate(Math.max(0,panels.findIndex(p=>p.classList.contains('active'))));
   const setSize=(name,value)=>{if(root.style.getPropertyValue(name)!==value)root.style.setProperty(name,value)};
   // Measure natural copy, never the height assigned to the reveal frame itself.
@@ -128,13 +156,14 @@ window.addEventListener('pageshow',e=>{if(!e.persisted)return;const reduced=matc
   function measure(force=false){
    const width=root.clientWidth;if(!width||(!force&&Math.abs(width-lastWidth)<.5))return;lastWidth=width;
    const mobile=matchMedia('(max-width:700px)').matches,style=getComputedStyle(root),closed=(panels.find(p=>!p.classList.contains('active'))||panels[0]).querySelector(buttonSelector).offsetWidth||64,gap=parseFloat(style.getPropertyValue('--accordion-gap'))||16;
+   if(kind==='service'&&mobile){const tabHeight=Math.max(88,...panels.map(panel=>{const label=panel.querySelector('.service-tab-label:not(.tab-light)'),cs=getComputedStyle(label),name=label.querySelector('.service-tab-name');return name.scrollHeight+(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)}));setSize('--mobile-tab-height',Math.ceil(tabHeight)+'px');setSize('--tabbar-height',(Math.ceil(tabHeight)*2+20)+'px')}
    const bodyWidth=mobile?width:Math.max(100,width-closed*(panels.length-(kind==='service'?1:0))-gap*(panels.length-1));
    setSize('--body-width',bodyWidth+'px');
    let height=kind==='quote'?160:420;
    for(const panel of panels){const body=panel.querySelector(contentSelector);height=Math.max(height,naturalHeight(kind==='service'?body.querySelector('.service-panel-copy'):body)+(kind==='quote'?16:0))}
    setSize('--panel-height',Math.ceil(height)+'px');
   }
-  const queue=()=>{clearTimeout(scheduled);scheduled=setTimeout(()=>measure(true),80)};
+  const queue=()=>{clearTimeout(scheduled);scheduled=setTimeout(()=>{placeLink();measure(true)},80)};
   new ResizeObserver(()=>measure()).observe(root);
   new MutationObserver(queue).observe(root,{childList:true,subtree:true,characterData:true});
   measure(true);document.fonts.ready.then(queue);window.addEventListener('resize',queue);window.addEventListener('gnora:layout',queue);
@@ -160,14 +189,27 @@ window.addEventListener('pageshow',e=>{if(!e.persisted)return;const reduced=matc
  const display=document.querySelector('.awards-display');if(!display)return;
  const layout=()=>{const compact=display.querySelectorAll('.award-target').length===6,scale=display.clientWidth/1240,gap=compact?24:36;display.querySelectorAll('.award-target').forEach(button=>{
   const m=JSON.parse(button.dataset.artLayout),[x0,y0,x1,y1]=m.box,cw=x1-x0,ch=y1-y0,f=(compact?(button===display.querySelector('.award-target')?135:145):(button===display.querySelector('.award-target')?170:190))*scale/ch,w=cw*f,h=ch*f,pw=(m.w+30)*scale,bw=Math.max(pw,w+36),bh=h+gap*2,base=compact?m.base:330;
+  if(document.body.matches('.document-home:not(.document-page)')&&matchMedia('(max-width:700px)').matches){
+   const factor=Math.min(220/cw,220/ch),art=button.querySelector('.award-art'),image=art.querySelector('img');
+   Object.assign(art.style,{width:cw*factor+'px',height:ch*factor+'px'});
+   Object.assign(image.style,{left:-x0*factor+'px',top:-y0*factor+'px',width:m.source[0]*factor+'px',height:m.source[1]*factor+'px'});return;
+  }
   Object.assign(button.style,{left:(m.x+m.w/2)*scale-bw/2+'px',top:base*scale-bh+'px',width:bw+'px',height:bh+'px'});
   const art=button.querySelector('.award-art'),image=art.querySelector('img');Object.assign(art.style,{left:(bw-w)/2+'px',top:gap+'px',width:w+'px',height:h+'px'});
   Object.assign(image.style,{left:-x0*f+'px',top:-y0*f+'px',width:m.source[0]*f+'px',height:m.source[1]*f+'px'});
   const podium=button.querySelector('.award-plinth');Object.assign(podium.style,{left:(bw-pw)/2+'px',width:pw+'px',top:'100%',height:(455-base)*scale+'px'});podium.style.setProperty('--podium-cap',25*scale+'px');
- })};new ResizeObserver(layout).observe(display);layout();
+ })};new ResizeObserver(layout).observe(display);window.addEventListener('gnora:awards-layout',layout);layout();
 })();
 
 (() => {const section=document.querySelector('.consultancy'),copy=section?.querySelector('.section-intro');if(!copy)return;const position=()=>{const a=section.getBoundingClientRect(),b=copy.getBoundingClientRect();section.style.setProperty('--copy-left',b.left-a.left+'px');section.style.setProperty('--copy-bottom',b.bottom-a.top+'px')};new ResizeObserver(position).observe(copy);new ResizeObserver(position).observe(section);position()})();
+
+// Match the mobile footer's visual and reading order without duplicating links.
+(() => {
+ const footer=document.querySelector('.map-footer'),brand=footer?.querySelector('.footer-top');if(!brand)return;
+ const slot=document.createComment('Footer brand desktop position'),mobile=matchMedia('(max-width:700px)');brand.before(slot);
+ const arrange=()=>{if(mobile.matches){if(footer.firstElementChild!==brand)footer.prepend(brand)}else if(brand.previousSibling!==slot)slot.after(brand)};
+ mobile.addEventListener('change',arrange);arrange();
+})();
 
 // Award selection changes the copy, not the height of its surrounding section.
 (() => {

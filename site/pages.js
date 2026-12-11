@@ -46,7 +46,7 @@ document.querySelectorAll('.about-clients').forEach(section=>{
  const reduce=matchMedia('(prefers-reduced-motion:reduce)'),shells=[...document.querySelectorAll('.page-corner-reveal')];
  if(!reduce.matches&&'IntersectionObserver' in window){
   const open=shell=>{if(shell.classList.contains('is-revealed'))return;shell.classList.add('is-revealed');setTimeout(()=>shell.classList.add('reveal-complete'),1000)};
-  const observer=new IntersectionObserver(entries=>{entries.forEach(({target,isIntersecting})=>{if(isIntersecting){open(target);observer.unobserve(target)}})},{threshold:0,rootMargin:'0px 0px -64px 0px'});
+  const observer=new IntersectionObserver(entries=>{entries.forEach(({target,isIntersecting})=>{if(isIntersecting){open(target);observer.unobserve(target)}})},{threshold:0,rootMargin:matchMedia('(max-width:700px)').matches?'0px':'0px 0px -64px 0px'});
   shells.forEach(shell=>{shell.classList.add('is-prepared');shell.addEventListener('focusin',()=>open(shell));observer.observe(shell)});
  }
  const fit=()=>{document.querySelectorAll('.inner-collage-hero').forEach(hero=>{
