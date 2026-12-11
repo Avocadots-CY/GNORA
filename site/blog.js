@@ -70,7 +70,7 @@ if(article){
    const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=location.origin+postHref(post.slug);
    document.querySelectorAll('.languages a').forEach(a=>{const url=new URL(a.href);url.searchParams.set('slug',post.slug);a.href=url.pathname+url.search});
    const body=node('article','blog-article-body');
-   const header=node('header','blog-reading-header'),breadcrumbs=node('nav','breadcrumbs');breadcrumbs.setAttribute('aria-label',greek?'Διαδρομή':'Breadcrumbs');const back=node('a','',copy.back);back.href=base+'index.html';breadcrumbs.append(back,node('span','','/'),node('span','',post.title));header.append(breadcrumbs,chips,node('h1','',post.title));
+   const header=node('header','blog-reading-header');header.append(chips,node('h1','',post.title));
    const meta=node('div','blog-article-meta');if(post.authorName&&!sample&&!/avocadots/i.test(post.authorName))meta.append(node('p','',post.authorName));if(post.dateISO){const time=node('time','',dateLabel(post));time.dateTime=post.dateISO;meta.append(time)}header.append(meta);body.append(header);
    const image=node('img');responsiveImage(image,post.coverUrl||sample?.cover||'/assets/blog-placeholder-2.png','92vw');image.alt=post.coverAlt||post.title;body.append(image);
    if(post.richContent?.nodes?.length&&!sample){for(const block of post.richContent.nodes)body.append(richNode(block));}else{for(const text of post.paragraphs.length?post.paragraphs:[post.excerpt].filter(Boolean))body.append(node('p','',text));}article.replaceChildren(body);
