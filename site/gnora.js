@@ -54,7 +54,7 @@
   if(aboutHero.hasAttribute('data-dynamic-hero'))aboutHero.classList.add('about-copy-visible');else typeHero();
   document.addEventListener('gnora:hero-refresh',typeHero);
  }
- const counters=document.querySelectorAll('[data-count]');
+ const counters=document.querySelectorAll('.count-number[data-count]');
  if(!reduced){const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(!isIntersecting)return;observer.unobserve(target);const end=Number(target.dataset.count),start=performance.now();function count(now){const p=Math.min((now-start)/1250,1),ease=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;target.textContent=Math.round(end*ease)+target.dataset.suffix;if(p<1)requestAnimationFrame(count)}requestAnimationFrame(count)}),{threshold:.6});counters.forEach(el=>observer.observe(el))}
  document.querySelectorAll('.button,button').forEach(button=>{
  button.classList.add('grid-button');
@@ -63,10 +63,14 @@
  });
 })();
 
-// Restored internal history retains the finished page without replaying its loader.
-
+// A restored page keeps its finished statistics. Layout counts are not counters.
 (() => {
-window.addEventListener('pageshow',e=>{if(!e.persisted)return;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)return;const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(!isIntersecting)return;observer.unobserve(target);const start=performance.now(),n=Number(target.dataset.count);function tick(now){const p=Math.min(1,(now-start)/1250);target.textContent=Math.round(n*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2))+target.dataset.suffix;if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)}),{threshold:.5});document.querySelectorAll('[data-count]').forEach(el=>observer.observe(el))});
+ addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  document.querySelectorAll('.count-number[data-count]').forEach(counter=>{
+   const value=Number(counter.dataset.count);if(Number.isFinite(value))counter.textContent=String(value)+(counter.dataset.suffix||'');
+  });
+ });
 })();
 // Rectangular service disclosure: close the current item before opening another.
 (() => {

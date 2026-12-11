@@ -55,8 +55,52 @@ async function changeDepartment(tag){
  if(mobile.matches&&!reduced.matches){const height=grid.getBoundingClientRect().height;grid.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'ease-out'});if(Math.abs(height-previousHeight)>1)grid.animate([{height:previousHeight+'px'},{height:height+'px'}],{duration:240,easing:'ease-in-out'})}
 }
 
-async function load(){status.textContent=copy.loading;try{const response=await fetch('/team-profiles.json'+(greek?'?v=20261201-greek-copy':''));if(!response.ok)throw new Error('Profile registry could not be loaded.');registry=await response.json();const records=[];let skip=0,more=true;while(more){const page=await queryItems('GnoraTeam',{limit:100,skip});records.push(...page.items);skip+=page.items.length;more=page.hasNext;if(more&&!page.items.length)throw new Error('Team paging did not advance.')}members=records.sort((a,b)=>{const pa=registry.find(x=>x.id===a._id),pb=registry.find(x=>x.id===b._id);return (greek?(pa?.el?.order??pa?.order??999):(pa?.order??999))-(greek?(pb?.el?.order??pb?.order??999):(pb?.order??999))});render()}catch(e){console.error('GNORA team:',e);status.replaceChildren(element('span','',copy.error+' '));const retry=element('button','text-button',copy.retry);retry.type='button';retry.addEventListener('click',load,{once:true});status.append(retry)}}
-if(status&&(departmentHost||(grid&&filters)))load();
+// Keep only this public directory's data and view in its own history entry.
+// A full Back navigation can then lay out the cards before native scroll restoration.
+function captureView(link=null){
+ const cards=[...document.querySelectorAll('.team-card')],anchor=link?.closest('.team-card')||cards.find(card=>{const r=card.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
+ const anchorLink=anchor?.matches('a')?anchor:anchor?.querySelector('.team-member-identity');
+ return {selected,scrollY,anchor:anchorLink?{href:anchorLink.getAttribute('href'),top:anchor.getBoundingClientRect().top}:null,grids:[...document.querySelectorAll('.team-grid')].map((g,index)=>({key:g.id||g.closest('.department-section')?.id||String(index),left:g.scrollLeft})),open:[...document.querySelectorAll('.team-details-toggle[aria-expanded="true"]')].map(button=>button.getAttribute('aria-controls'))};
+}
+function restoreView(view){
+ if(!view)return;const host=departmentHost||grid;host.classList.add('team-restoring');
+ document.querySelectorAll('.team-details-toggle').forEach(button=>{if(view.open?.includes(button.getAttribute('aria-controls'))&&button.getAttribute('aria-expanded')!=='true')button.click()});
+ document.querySelectorAll('.team-grid').forEach((g,index)=>{const saved=view.grids?.find(item=>item.key===(g.id||g.closest('.department-section')?.id||String(index)));if(saved)g.scrollLeft=saved.left});
+ const anchor=[...document.querySelectorAll('.team-card')].find(card=>(card.matches('a')?card:card.querySelector('.team-member-identity'))?.getAttribute('href')===view.anchor?.href);
+ const top=anchor?scrollY+anchor.getBoundingClientRect().top-view.anchor.top:view.scrollY;
+ const html=document.documentElement,previous=html.style.scrollBehavior;html.style.scrollBehavior='auto';if(Number.isFinite(top))scrollTo(0,top);html.style.scrollBehavior=previous;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>host.classList.remove('team-restoring')));
+}
+async function load({preserveView=false}={}){
+ const keep=preserveView&&members.length>0;if(!keep)status.textContent=copy.loading;
+ try{
+  const response=await fetch('/team-profiles.json'+(greek?'?v=20261201-greek-copy':''));if(!response.ok)throw new Error('Profile registry could not be loaded.');const nextRegistry=await response.json(),records=[];let skip=0,more=true;
+  while(more){const page=await queryItems('GnoraTeam',{limit:100,skip});records.push(...page.items);skip+=page.items.length;more=page.hasNext;if(more&&!page.items.length)throw new Error('Team paging did not advance.')}
+  const view=keep?captureView():null;registry=nextRegistry;
+  members=records.sort((a,b)=>{const pa=registry.find(x=>x.id===a._id),pb=registry.find(x=>x.id===b._id);return (greek?(pa?.el?.order??pa?.order??999):(pa?.order??999))-(greek?(pb?.el?.order??pb?.order??999):(pb?.order??999))});render();if(view)restoreView(view);
+ }catch(error){
+  console.error('GNORA team:',error);if(keep)return;
+  status.replaceChildren(element('span','',copy.error+' '));const retry=element('button','text-button',copy.retry);retry.type='button';retry.addEventListener('click',load,{once:true});status.append(retry);
+ }
+}
+if(status&&(departmentHost||(grid&&filters))){
+ let restored=false,restoredView=null;
+ try{
+  const saved=history.state?.gnoraTeamView,back=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+  if(back&&saved?.version===1&&saved.path===location.pathname&&saved.language===language&&Array.isArray(saved.members)&&Array.isArray(saved.registry)&&saved.members.length){
+   members=saved.members;registry=saved.registry;selected=saved.view?.selected||'';document.body.classList.add('team-history-restored');render();restoreView(saved.view);restored=true;restoredView=saved.view;
+  }
+ }catch(error){console.warn('GNORA team history:',error)}
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');if(!link?.closest('.team-card')||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.target==='_blank'||!members.length)return;
+  try{const state=history.state;if(state!==null&&(typeof state!=='object'||Array.isArray(state)))return;history.replaceState({...state,gnoraTeamView:{version:1,path:location.pathname,language,members:members.map(item=>({_id:item._id,name:item.name,position:item.position,description:item.description,image:typeof item.image==='string'?item.image:item.image?.url,tags:item.tags})),registry:registry.map(item=>({id:item.id,slug:item.slug,order:item.order,el:item.el})),view:captureView(link)}},'')}catch(error){console.warn('GNORA team history:',error)}
+ },{capture:true});
+ addEventListener('pageshow',event=>{
+  if(event.persisted)document.body.classList.add('team-history-restored');
+  else if(restoredView){const view=restoredView;restoredView=null;requestAnimationFrame(()=>requestAnimationFrame(()=>restoreView(view)))}
+ });
+ load({preserveView:restored});
+}
 mobile.addEventListener('change',()=>{filterChange++;grid?.getAnimations().forEach(motion=>motion.cancel());if(members.length)render()});
 
 

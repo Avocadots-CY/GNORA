@@ -340,3 +340,12 @@ body.legal-document .legal-content{grid-column:1/-1;width:100%;max-width:960px;m
 @media(max-width:700px){body.page-contact .vector-map-wrap{background:#e4e4e1}}
 
 @media(min-width:701px){.publication-pause{position:absolute;z-index:2;bottom:16px;right:16px;min-height:44px;padding:8px 16px;background:#fff;color:#751321;border:1px solid #751321;font-size:13px}}
+
+/* Policy sections use the desktop page gutters without a narrower inner column. */
+@media(min-width:701px){
+ body.legal-document .legal-content{max-width:none;margin-inline:0}
+ body.legal-document .legal-section,body.legal-document .legal-section :is(h2,h3,p,ul,ol,.source-table){max-width:none}
+}
+/* Returning to a directory restores content and position without entrance replays. */
+body.team-history-restored main .text-slide-in{animation:none!important;translate:none!important}
+body .team-restoring,body .team-restoring *{animation:none!important;transition:none!important}
