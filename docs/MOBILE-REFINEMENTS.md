@@ -1,6 +1,6 @@
 # Mobile refinements — 11 December 2026
 
-These changes were published to the existing Wix site on 11 December 2026. Latest website commit: `be92cb42d3534dddc142b18848fa6dc3b40fe1cb`. Wix revision: `6ffccfd9d27f147b71fc4c3cf909935dce982afb`.
+These changes were published to the existing Wix site on 11 December 2026. Latest website commit: `f0add1608ead2dcd49dc11c2000aedeab2ecef03`. Wix revision: `e3155e28532ae4123de65c7efc95e04416e2ba47`.
 
 - Inner-page hero tiles keep the section gutters and stay separated throughout their mobile animation.
 - Breadcrumb navigation is removed from all authored pages and generated blog articles.
@@ -15,3 +15,5 @@ Earlier refinements validation: the project check/build passed for 203 files, 90
 For publishing, follow [PUBLISHING.md](PUBLISHING.md) only after an explicit **Push live** request. Reconcile newer Wix and GitHub changes and publish the exact saved GitHub version through the authenticated Wix plugin.
 
 The subsequent mobile-only hero correction uses one shared animation clock and four explicit paths. It passed 72 saved-source and 36 live page/browser checks, including WebKit, plus a naturally running full loop with painted-rectangle visibility checks. Homepage and desktop animation remain unchanged.
+
+The latest spacing, member-card, awards-loop, map, form-focus and legal-navigation refinements are recorded in [the published update](MOBILE-REFINEMENTS-2026-12-11.md).

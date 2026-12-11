@@ -1,5 +1,18 @@
 # Releases
 
+## 11 December 2026 - mobile spacing, member cards, awards and map
+
+Website commit: `f0add1608ead2dcd49dc11c2000aedeab2ecef03`.
+Wix revision: `e3155e28532ae4123de65c7efc95e04416e2ba47`.
+
+Manually published through the authenticated Wix plugin on the existing site after the user's explicit Push live request. GitHub main had no newer work, and all 203 current Wix files matched the preceding live baseline. A clean archive of the saved commit passed the build for 203 files, 90 HTML pages, 43 JavaScript files and 4,900 local references. The plugin validated the entire proposed file set before publishing and verified all 203 stored files afterward by SHA-256, including every binary asset. All 94 changed ordinary public paths matched the saved build. Wix-managed special paths retain their previously documented behavior. A complete snapshot combining fresh changed public files, authenticated Wix-managed files and previously verified unchanged files passed `scripts/verify-snapshot.mjs` for all 203 paths.
+
+The release includes aligned and more compact FAQ/service-detail answers, corrected FAQ heading spacing, symmetric footer language spacing, mobile publication images without a pause button, a lighter mobile map palette and simplified office card, neutral form focus at every breakpoint, legal-page section-navigation removal at every breakpoint, stable mobile About client rows, smooth mobile member filters and details, persistent profile links, and name/position placement before mobile team descriptions. About awards loop in both directions with neighbouring artwork visible and text-only arrow controls; the five awards/certifications and existing membership entry are preserved. Other breakpoints retain their previous publication controls, map palette, client-row styling and awards behavior.
+
+All 36 live English/Greek checks at 390 and 1440px passed. Six additional WebKit mobile page/browser checks passed, with no browser script errors. Checks covered question/answer insets and appearance, department filters, detail labels and visibility, profile links, complete awards loops and artwork peeks, field focus and legal navigation. Additional live tests verified FAQ heading gaps, homepage form focus, smooth filtering and reduced-motion behavior, publication autoplay and the retained desktop pause control. Both English and Greek maps loaded with the lighter mobile palette and red marker and restored the original desktop palette on resize. Map screenshots were inspected. No real form submissions or notifications were sent. Existing unknown-URL routing, English-only consent configuration and unverified form-delivery limitations remain as recorded previously.
+
+The release-record commit changes documentation and the next live baseline only; it changes no website source and does not republish. Future ordinary code pushes remain unpublished until an explicit Push live request.
+
 ## 11 December 2026 - synchronized mobile hero rectangles
 
 Website commit: `be92cb42d3534dddc142b18848fa6dc3b40fe1cb`.
