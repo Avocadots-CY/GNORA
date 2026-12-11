@@ -24,9 +24,9 @@
 
 /* Mobile feedback: use the homepage hero's 16px body size throughout the site. */
 @media(max-width:700px){
- body.document-home{--mobile-body-size:16px;--mobile-body-leading:1.2}
- body.document-home :is(main#main,footer.map-footer) :is(p,li,blockquote,figcaption,label,legend,dd,dt,address,td,th,input,textarea,select){font-size:var(--mobile-body-size)!important;line-height:var(--mobile-body-leading)!important}
- body.document-home :is(main#main,footer.map-footer) :is(p,li,blockquote,figcaption,label,legend,dd,dt,address,td,th) :is(span,a,strong,em,b,i){font-size:inherit!important;line-height:inherit!important}
+ body.document-home{--mobile-body-size:16px;--mobile-body-leading:1.2;font-size:var(--mobile-body-size);line-height:var(--mobile-body-leading)}
+ body.document-home :is(main#main,footer.map-footer) :is(p,li,blockquote,figcaption,label,legend,small,dd,dt,address,td,th,input,textarea,select){font-size:var(--mobile-body-size)!important;line-height:var(--mobile-body-leading)!important}
+ body.document-home :is(main#main,footer.map-footer) :is(p,li,blockquote,figcaption,label,legend,small,dd,dt,address,td,th) :is(span,a,strong,em,b,i){font-size:inherit!important;line-height:inherit!important}
 
  body.document-home:not(.document-page) .stats .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:0;overflow:visible;scroll-snap-type:none;padding:0;border-top:1px solid #ffffff65;border-left:1px solid #ffffff65}
  body.document-home:not(.document-page) .stats .facts::before,body.document-home:not(.document-page) .stats .facts::after,body.document-home:not(.document-page) .stats .facts-bottom-line{display:none}
