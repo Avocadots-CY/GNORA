@@ -21,9 +21,28 @@
  move(contactSection?.querySelector('.contact-square-mesh'),node=>contactSection.append(node));
  const firstFaq=document.querySelector('.page-faq .faq-content .page-corner-reveal');
  if(firstFaq){firstFaq.classList.add('mobile-plain-faq');firstFaq.querySelectorAll(':scope>.corner-seed,:scope>.corner-upper,:scope>.corner-lower').forEach(node=>move(node,element=>element.remove()))}
+ // One clock advances every mobile tile to the next corner together.
+ // Explicit paths avoid depending on negative CSS delays across mobile browsers.
+ const reducedHeroMotion=matchMedia('(prefers-reduced-motion:reduce)');
  document.querySelectorAll('.document-page .about-slotboard').forEach(board=>{
-  const size=()=>{board.style.setProperty('--tile-travel-x',board.clientWidth*.6+'px');board.style.setProperty('--tile-travel-y',(board.clientHeight+10)/2+'px')};
-  new ResizeObserver(size).observe(board);size();
+  const tiles=[...board.querySelectorAll('.about-tile')];let motions=[],startedAt=null;
+  const size=()=>{
+   const x=board.clientWidth*.6,y=(board.clientHeight+10)/2;
+   board.style.setProperty('--tile-travel-x',x+'px');board.style.setProperty('--tile-travel-y',y+'px');
+   motions.forEach(motion=>motion.cancel());motions=[];
+   if(!mobile.matches||reducedHeroMotion.matches){startedAt=null;return}
+   const corners=[[0,0],[0,y],[x,y],[x,0]],at=(corner,scale=1)=>{const [left,top]=corners[corner%4];return `translate(${left}px,${top}px) scale(${scale})`};
+   startedAt??=document.timeline.currentTime;
+   tiles.forEach((tile,index)=>{
+    const frames=[{offset:0,transform:at(index)}];
+    for(let step=0;step<4;step++){
+     const from=index+step,to=from+1;
+     frames.push({offset:(step+.4)/4,transform:at(from)},{offset:(step+.52)/4,transform:at(from,.6)},{offset:(step+.88)/4,transform:at(to,.6)},{offset:(step+1)/4,transform:at(to)});
+    }
+    const motion=tile.animate(frames.map(frame=>({...frame,easing:'ease-in-out'})),{duration:12000,iterations:Infinity,easing:'linear'});motion.startTime=startedAt;motions.push(motion);
+   });
+  };
+  new ResizeObserver(size).observe(board);mobile.addEventListener('change',size);reducedHeroMotion.addEventListener('change',size);size();
  });
  let previousY=scrollY,menuOpen=false;
  if(header&&menu){

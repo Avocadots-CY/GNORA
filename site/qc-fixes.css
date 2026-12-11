@@ -134,7 +134,7 @@
  body.document-page .about-hero-text{height:auto;min-height:0;max-height:none;align-self:start}
  body.document-page .about-hero .about-collage{width:100%;height:clamp(110px,17svh,160px);min-height:0;margin-inline:0;padding:0;overflow:hidden}
  body.document-page .about-hero .about-slotboard{width:100%;height:100%;aspect-ratio:auto;--slot-gap:10px}
- body.document-page .about-hero .about-tile{width:40%;height:calc((100% - 10px)/2);animation-name:mobile-about-slot-cycle;animation-duration:12s!important}
+ body.document-page .about-hero .about-tile{width:40%;height:calc((100% - 10px)/2);animation:none!important;transform-origin:center;will-change:transform}
  .mobile-stat-membership{display:block}
  .mobile-awards-copy{display:block}
  body.page-about .about-difference{grid-template-columns:1fr}
@@ -213,19 +213,11 @@
  body .service-faq .disclosure .link-mark{filter:brightness(0) invert(1)!important}
  body .service-faq .disclosure .source-list li{border-color:#ffffff55}
 }
-@keyframes mobile-about-slot-cycle{
- 0%,10%,100%{transform:translate(0,0) scale(1)}
- 13%{transform:translate(0,0) scale(.6)}
- 22%{transform:translate(0,var(--tile-travel-y)) scale(.6)}
- 25%,35%{transform:translate(0,var(--tile-travel-y)) scale(1)}
- 38%{transform:translate(0,var(--tile-travel-y)) scale(.6)}
- 47%{transform:translate(var(--tile-travel-x),var(--tile-travel-y)) scale(.6)}
- 50%,60%{transform:translate(var(--tile-travel-x),var(--tile-travel-y)) scale(1)}
- 63%{transform:translate(var(--tile-travel-x),var(--tile-travel-y)) scale(.6)}
- 72%{transform:translate(var(--tile-travel-x),0) scale(.6)}
- 75%,85%{transform:translate(var(--tile-travel-x),0) scale(1)}
- 88%{transform:translate(var(--tile-travel-x),0) scale(.6)}
- 97%{transform:translate(0,0) scale(.6)}
+@media(max-width:700px){
+ body.document-page .about-hero .about-tile-1{transform:translate(0,0)}
+ body.document-page .about-hero .about-tile-2{transform:translate(0,var(--tile-travel-y))}
+ body.document-page .about-hero .about-tile-3{transform:translate(var(--tile-travel-x),var(--tile-travel-y))}
+ body.document-page .about-hero .about-tile-4{transform:translate(var(--tile-travel-x),0)}
 }
 @media(max-width:700px) and (prefers-reduced-motion:reduce){
  body.document-page .about-hero .about-tile{animation:none!important;will-change:auto}
